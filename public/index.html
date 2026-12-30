@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Morning brief | Service operations</title><link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="shell top-inner"><span class="brand"><span class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg></span> Service operations</span><span class="snapshot">Historical snapshot</span></div></header>
+  <main class="shell">
+    <div class="intro"><div><h1>Morning brief</h1><p class="muted">Reliability, traffic and spend across your services.</p></div><p class="date-label" id="dataset-range"></p></div>
+    <form id="filters" class="filters panel">
+      <label>Service<select id="service" name="service"><option value="">All services</option></select></label>
+      <label>From<input id="start" name="start" type="date" required></label>
+      <label>To<input id="end" name="end" type="date" required></label>
+      <label class="search">Search service<input id="q" name="q" type="search" placeholder="Service name…"></label>
+      <button type="submit" class="primary">Apply filters</button><button type="button" id="reset" class="secondary">Reset</button>
+    </form>
+    <p id="status" role="status" aria-live="polite">Loading service data…</p>
+    <div id="results" hidden>
+      <section id="attention" class="attention" aria-label="Attention needed"></section>
+      <section class="metrics" aria-label="Key metrics">
+        <article class="panel metric"><p>Total requests</p><strong id="requests">—</strong><small id="requests-note"></small></article>
+        <article class="panel metric"><p>Overall error rate</p><strong id="rate">—</strong><small id="errors-note"></small></article>
+        <article class="panel metric"><p>Recorded cost (USD)</p><strong id="cost">—</strong><small id="cost-note"></small></article>
+      </section>
+      <div class="charts">
+        <section class="panel">
+          <h2>Daily error rate</h2>
+          <p class="muted" id="chart-note"></p>
+          <div id="chart"></div>
+        </section>
+        <section class="panel">
+          <div class="section-head">
+            <h2>Daily p95 latency</h2>
+            <select id="latency-service" aria-label="Latency service"></select>
+          </div>
+          <div id="latency-chart"></div>
+        </section>
+      </div>
+      <details class="panel daily"><summary>View daily numbers</summary>
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th>Date</th>
+            <th>Requests</th>
+            <th>Errors</th>
+            <th>Error rate</th><th id="latency-heading">p95</th>
+            <th>Coverage</th></tr></thead>
+          <tbody id="daily-table"></tbody></table></div></details>
+      <section class="panel services-panel"><div class="section-head"><div><h2>Service breakdown</h2><p class="muted">Highest error rate first. Select a service to investigate.</p></div><span id="coverage" class="tag"></span></div>
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th>Service</th>
+            <th>Requests</th>
+            <th>Errors</th>
+            <th>Error rate</th>
+            <th>Median daily p95</th>
+            <th>Recorded cost</th>
+            <th>Days</th></tr></thead>
+          <tbody id="service-table"></tbody></table></div></section>
+      <details class="panel quality"><summary>Data quality &amp; methodology <span id="quality-summary"></span></summary>
+        <div id="quality-details"></div></details>
+    </div>
+    <footer>Service operations · Based on supplied daily records, not live telemetry.</footer>
+  </main>
+</body>
+</html>
