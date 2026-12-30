@@ -12,7 +12,7 @@ The supplied local project already has the data. For a fresh clone, create the `
 npm start
 ```
 
-Open http://localhost:3000. Stop with Ctrl+C.
+Open the URL printed in the terminal. It defaults to http://localhost:3000 and automatically picks an available port if 3000 is busy. Stop with Ctrl+C.
 
 ```sh
 npm test

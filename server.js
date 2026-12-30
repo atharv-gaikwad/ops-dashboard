@@ -38,6 +38,12 @@ export function makeServer() {
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = process.env.PORT || 3000;
-  makeServer().listen(port, '127.0.0.1', () => console.log(`Dashboard: http://localhost:${port}`));
+  const server = makeServer();
+  server.once('error', error => {
+    if (error.code !== 'EADDRINUSE' || process.env.PORT) throw error;
+    console.log('Port 3000 is busy. Using an available port instead.');
+    server.listen(0, '127.0.0.1');
+  });
+  server.once('listening', () => console.log(`Dashboard: http://localhost:${server.address().port}`));
+  server.listen(process.env.PORT || 3000, '127.0.0.1');
 }
