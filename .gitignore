@@ -3,6 +3,5 @@ node_modules/
 .env.*
 coverage/
 .DS_Store
-data/service-usage.json
 *.log
 Thumbs.db

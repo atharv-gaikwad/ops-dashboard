@@ -2,11 +2,15 @@
 
 A small full-stack dashboard for an operations lead reviewing 30 days of service usage. It prioritizes what needs investigation, then shows reliability, traffic and spend.
 
+[Open the live dashboard](https://atharv-gaikwad.github.io/ops-dashboard/)
+
+GitHub Pages serves a static demo. It loads the original JSON and runs the same metrics module in the browser. Running locally uses the Node REST API.
+
 ## Run locally
 
 Prerequisite: Node.js 20 or newer (with npm). No install or build step is needed. The small fixed dataset fits in memory, so Node built-ins and browser SVG cover the entire workflow.
 
-The supplied local project already has the data. For a fresh clone, create the `data` directory and copy the original assessment file to `data/service-usage.json`. The file is ignored by Git because the supplied materials do not confirm permission to redistribute it. Run these commands from the project directory in Command Prompt.
+The original dataset is included. Run these commands from the project directory in Command Prompt.
 
 ```sh
 npm start
@@ -61,13 +65,15 @@ Requests and errors are summed after filtering. Costs are summed in integer cent
 ```text
 ops-dashboard/
   data/service-usage.json  # original input
-  data.js                 # cleaning, summaries, alert logic
+  data.js                 # load the JSON for Node
+  metrics.js              # cleaning, summaries, alert logic
   server.js               # API and static files
   public/
     index.html
     style.css
     app.js
   test/data.test.js       # data handling + real HTTP integration tests
+  .github/workflows/pages.yml  # test and publish the static demo
   package.json
   README.md
 ```

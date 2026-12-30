@@ -5,6 +5,7 @@ const fmt = n => n === null ? '—' : number.format(n);
 const pct = n => n === null ? '—' : `${n.toFixed(2)}%`;
 const usd = n => n === null ? '—' : money.format(n);
 const latency = n => n === null ? '—' : `${fmt(n)} ms`;
+let localDashboard;
 let meta, requestId = 0;
 
 function node(tag, text, className) {
@@ -188,14 +189,24 @@ async function load() {
   $('status').textContent = 'Loading…'; $('results').hidden = true;
   try {
     const params = new URLSearchParams(new FormData($('filters')));
-    const data = await getJSON(`/api/usage?${params}`);
+    const data = localDashboard
+      ? localDashboard(Object.fromEntries(params))
+      : await getJSON(`/api/usage?${params}`);
     if (id === requestId) render(data);
   } catch (error) { if (id === requestId) $('status').textContent = error.message; }
 }
 function reset() { $('service').value=''; $('start').value=meta.start; $('end').value=meta.end; $('q').value=''; }
 async function init() {
   try {
-    meta = await getJSON('/api/meta');
+    // GitHub Pages serves static files. The Node version uses the REST API.
+    if (location.hostname.endsWith('.github.io')) {
+      const { createDashboard } = await import('./metrics.js');
+      const source = createDashboard(await getJSON('./service-usage.json'));
+      meta = source.metadata;
+      localDashboard = source.dashboard;
+    } else {
+      meta = await getJSON('/api/meta');
+    }
     $('dataset-range').textContent = `${shortDate(meta.start)} – ${shortDate(meta.end)}, ${meta.end.slice(0,4)}`;
     for (const service of meta.services) $('service').append(new Option(service, service));
     for (const id of ['start','end']) { $(id).min=meta.start; $(id).max=meta.end; }
