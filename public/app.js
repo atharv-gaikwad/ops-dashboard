@@ -19,9 +19,10 @@ async function getJSON(url) {
   if (!response.ok) throw new Error(data.error || 'Unable to load data.');
   return data;
 }
-function selectService(service) {
+function selectService(service, drillDown = false) {
   $('service').value = service;
   $('q').value = '';
+  if (drillDown) $('service').focus();
   load();
 }
 
@@ -49,7 +50,7 @@ function renderAttention(data) {
     row.append(copy);
     if (data.byService.length > 1) {
       const button = node('button', 'View service →');
-      button.addEventListener('click', () => selectService(a.service));
+      button.addEventListener('click', () => selectService(a.service, true));
       row.append(button);
     } else copy.append(node('p', 'Check recent deployments and error logs for this service.'));
     box.append(row);
@@ -110,6 +111,7 @@ function drawTrends(data) {
   $('latency-heading').textContent = service ? service + ' p95' : 'p95';
   const body = $('daily-table');
   body.replaceChildren();
+  if (!data.byService.length) return;
   data.daily.forEach((d, i) => {
     const tr = node('tr');
     const values = [d.date, d.records ? fmt(d.requests) : '—', d.records ? fmt(d.errors) : '—',
@@ -145,7 +147,7 @@ function render(data) {
     const name = node('td');
     const button = node('button', r.service, 'service-link');
     button.type = 'button';
-    button.addEventListener('click', () => selectService(r.service));
+    button.addEventListener('click', () => selectService(r.service, true));
     name.append(button);
     tr.append(name);
     const values = [r.records ? fmt(r.requests) : '—', r.records ? fmt(r.errors) : '—', pct(r.errorRate), latency(r.medianP95), usd(r.cost), `${r.days} / ${data.daily.length}`];
@@ -159,6 +161,7 @@ function render(data) {
     row.append(td);
     serviceBody.append(row);
   }
+  $('daily-details').hidden = !data.byService.length;
   const skipped = data.byService.filter(r => !data.compared.includes(r.service));
   const notes = [];
   if (data.coverage.observed < data.coverage.expected) notes.push('Partial totals · Gaps mark incomplete days.');
@@ -198,7 +201,7 @@ async function init() {
     for (const id of ['start','end']) { $(id).min=meta.start; $(id).max=meta.end; }
     reset(); renderQuality();
     $('filters').addEventListener('submit', e=>{e.preventDefault();load();});
-    $('service').addEventListener('change', () => selectService($('service').value));
+    $('service').addEventListener('change', load);
     $('reset').addEventListener('click',()=>{reset();load();});
     await load();
   } catch (error) { $('status').textContent = `Could not load dashboard: ${error.message}`; }
